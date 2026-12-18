@@ -7,7 +7,9 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 public class SeatdropApplication {
 
 	public static void main(String[] args) {
-		SpringApplication.run(SeatdropApplication.class, args);
+
+        SpringApplication.run(SeatdropApplication.class, args);
+        System.out.println("Seatdrop Application Started");
 	}
 
 }
