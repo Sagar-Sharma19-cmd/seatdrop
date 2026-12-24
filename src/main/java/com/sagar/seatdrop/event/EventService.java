@@ -16,6 +16,6 @@ public class EventService {
 
     public  Event byId(long id){
         return eventRepository.findById(id)
-                .orElseThrow(()-> new IllegalArgumentException("Event Not Found : " + id));
+                .orElseThrow(()-> new EventNotFoundException(id));
     }
 }

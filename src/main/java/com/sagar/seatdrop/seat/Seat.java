@@ -24,9 +24,10 @@ public class Seat {
         if(status == SeatStatus.HELD) status = SeatStatus.AVAILABLE;
     }
     public void hold() {
-        if (status != SeatStatus.AVAILABLE)
-            throw new IllegalStateException("Seat " + id + " is not available (" + status + ")");
-        status = SeatStatus.HELD;
+        if (this.status != SeatStatus.AVAILABLE) {
+            throw new SeatNotAvailableException(id);
+        }
+        this.status = SeatStatus.HELD;
     }
 
     public String getId() {

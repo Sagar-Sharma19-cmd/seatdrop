@@ -1,0 +1,45 @@
+package com.sagar.seatdrop.common;
+
+import com.sagar.seatdrop.seat.SeatNotAvailableException;
+import com.sagar.seatdrop.seat.SeatNotFoundException;
+import ch.qos.logback.core.boolex.EvaluationException;
+import com.sagar.seatdrop.event.EventNotFoundException;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ProblemDetail;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+
+@RestControllerAdvice
+public class GlobalExceptionHandler {
+    @ExceptionHandler(EventNotFoundException.class)
+    public ProblemDetail handleEventNotFound(EventNotFoundException ex){
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, ex.getMessage());
+        problem.setTitle("Event not found");
+        problem.setProperty("code","EVENT_NOT_FOUND");
+        return problem;
+    }
+    @ExceptionHandler(SeatNotFoundException.class)
+    public ProblemDetail handleSeatNotFound(SeatNotFoundException ex) {
+
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(
+                HttpStatus.NOT_FOUND, ex.getMessage());
+
+        problem.setTitle("Seat not found");
+        problem.setProperty("code", "SEAT_NOT_FOUND");
+
+        return problem;
+    }
+
+    @ExceptionHandler(SeatNotAvailableException.class)
+    public ProblemDetail handleSeatNotAvailable(SeatNotAvailableException ex) {
+
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(
+                HttpStatus.CONFLICT, ex.getMessage());
+
+        problem.setTitle("Seat not available");
+        problem.setProperty("code", "SEAT_UNAVAILABLE");
+
+        return problem;
+    }
+
+}
