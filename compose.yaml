@@ -1,0 +1,15 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: seatdrop-db
+    environment:
+      POSTGRES_DB: seatdrop
+      POSTGRES_USER: seatdrop
+      POSTGRES_PASSWORD: seatdrop
+    ports:
+      - "5433:5432"
+    volumes:
+      - seatdrop-data:/var/lib/postgresql/data
+
+volumes:
+  seatdrop-data:
