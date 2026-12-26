@@ -6,6 +6,7 @@ import ch.qos.logback.core.boolex.EvaluationException;
 import com.sagar.seatdrop.event.EventNotFoundException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
+import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
@@ -35,6 +36,20 @@ public class GlobalExceptionHandler {
 
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(
                 HttpStatus.CONFLICT, ex.getMessage());
+
+        problem.setTitle("Seat not available");
+        problem.setProperty("code", "SEAT_UNAVAILABLE");
+
+        return problem;
+    }
+    @ExceptionHandler(ObjectOptimisticLockingFailureException.class)
+    public ProblemDetail handleOptimisticLockingFailure(
+            ObjectOptimisticLockingFailureException ex) {
+
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(
+                HttpStatus.CONFLICT,
+                "Seat was just taken by another user"
+        );
 
         problem.setTitle("Seat not available");
         problem.setProperty("code", "SEAT_UNAVAILABLE");
