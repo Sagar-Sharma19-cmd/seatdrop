@@ -1,11 +1,13 @@
 package com.sagar.seatdrop.event;
 
 import org.springframework.boot.CommandLineRunner;
+import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 
 import java.time.LocalDateTime;
 
 @Component
+@Order(1)
 public class EventSeeder implements CommandLineRunner {
     private final EventRepository eventRepository;
     public EventSeeder(EventRepository eventRepository) {
