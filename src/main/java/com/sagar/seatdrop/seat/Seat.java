@@ -28,6 +28,8 @@ public class Seat {
     @Column(nullable = false)
     private SeatStatus status;
 
+    @Version
+    private Long version;
     protected Seat() {
         // required by JPA
     }
