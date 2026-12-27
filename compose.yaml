@@ -7,7 +7,7 @@ services:
       POSTGRES_USER: seatdrop
       POSTGRES_PASSWORD: seatdrop
     ports:
-      - "5433:5432"
+      - "5434:5432"
     volumes:
       - seatdrop-data:/var/lib/postgresql/data
 
