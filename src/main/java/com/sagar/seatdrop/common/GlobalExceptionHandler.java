@@ -1,24 +1,25 @@
 package com.sagar.seatdrop.common;
 
+import com.sagar.seatdrop.event.EventNotFoundException;
 import com.sagar.seatdrop.seat.SeatNotAvailableException;
 import com.sagar.seatdrop.seat.SeatNotFoundException;
-import ch.qos.logback.core.boolex.EvaluationException;
-import com.sagar.seatdrop.event.EventNotFoundException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
     @ExceptionHandler(EventNotFoundException.class)
-    public ProblemDetail handleEventNotFound(EventNotFoundException ex){
+    public ProblemDetail handleEventNotFound(EventNotFoundException ex) {
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, ex.getMessage());
         problem.setTitle("Event not found");
-        problem.setProperty("code","EVENT_NOT_FOUND");
+        problem.setProperty("code", "EVENT_NOT_FOUND");
         return problem;
     }
+
     @ExceptionHandler(SeatNotFoundException.class)
     public ProblemDetail handleSeatNotFound(SeatNotFoundException ex) {
 
@@ -42,6 +43,7 @@ public class GlobalExceptionHandler {
 
         return problem;
     }
+
     @ExceptionHandler(ObjectOptimisticLockingFailureException.class)
     public ProblemDetail handleOptimisticLockingFailure(
             ObjectOptimisticLockingFailureException ex) {
@@ -53,6 +55,21 @@ public class GlobalExceptionHandler {
 
         problem.setTitle("Seat not available");
         problem.setProperty("code", "SEAT_UNAVAILABLE");
+
+        return problem;
+    }
+
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    public ProblemDetail handleInvalidParameter(
+            MethodArgumentTypeMismatchException ex) {
+
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(
+                HttpStatus.BAD_REQUEST,
+                "Invalid value '" + ex.getValue() + "' for " + ex.getName()
+        );
+
+        problem.setTitle("Invalid parameter");
+        problem.setProperty("code", "INVALID_PARAMETER");
 
         return problem;
     }
