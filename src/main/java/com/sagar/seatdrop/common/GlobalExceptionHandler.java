@@ -1,8 +1,14 @@
+
 package com.sagar.seatdrop.common;
 
 import com.sagar.seatdrop.event.EventNotFoundException;
 import com.sagar.seatdrop.seat.SeatNotAvailableException;
 import com.sagar.seatdrop.seat.SeatNotFoundException;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.orm.ObjectOptimisticLockingFailureException;
@@ -16,17 +22,23 @@ import java.util.Map;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+
+    private static final Logger log =
+            LoggerFactory.getLogger(GlobalExceptionHandler.class);
+
     @ExceptionHandler(EventNotFoundException.class)
     public ProblemDetail handleEventNotFound(EventNotFoundException ex) {
-        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, ex.getMessage());
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(
+                HttpStatus.NOT_FOUND, ex.getMessage());
+
         problem.setTitle("Event not found");
         problem.setProperty("code", "EVENT_NOT_FOUND");
+
         return problem;
     }
 
     @ExceptionHandler(SeatNotFoundException.class)
     public ProblemDetail handleSeatNotFound(SeatNotFoundException ex) {
-
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(
                 HttpStatus.NOT_FOUND, ex.getMessage());
 
@@ -38,7 +50,6 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(SeatNotAvailableException.class)
     public ProblemDetail handleSeatNotAvailable(SeatNotAvailableException ex) {
-
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(
                 HttpStatus.CONFLICT, ex.getMessage());
 
@@ -79,18 +90,52 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
-    public ProblemDetail handleValidationException(MethodArgumentNotValidException ex) {
+    public ProblemDetail handleValidationException(
+            MethodArgumentNotValidException ex) {
+
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(
                 HttpStatus.BAD_REQUEST,
                 "Validation failed"
         );
+
         problem.setProperty("code", "VALIDATION_FAILED");
+
         Map<String, String> errors = new LinkedHashMap<>();
+
         ex.getBindingResult().getFieldErrors().forEach(error ->
                 errors.put(error.getField(), error.getDefaultMessage())
         );
+
         problem.setProperty("errors", errors);
+
         return problem;
     }
 
+    // Database constraint violation: duplicate resource
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ProblemDetail handleDataIntegrityViolation(
+            DataIntegrityViolationException ex) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(
+                HttpStatus.CONFLICT,
+                "The requested resource conflicts with existing data."
+        );
+        problem.setTitle("Duplicate resource");
+        problem.setProperty("code", "DUPLICATE_RESOURCE");
+
+        return problem;
+    }
+    // Unexpected exceptions: internal server error
+    @ExceptionHandler(Exception.class)
+    public ProblemDetail handleUnexpectedException(Exception ex) {
+
+        log.error("Unexpected application error", ex);
+
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(
+                HttpStatus.INTERNAL_SERVER_ERROR,
+                "An unexpected error occurred. Please try again later."
+        );
+        problem.setTitle("Internal server error");
+        problem.setProperty("code", "INTERNAL_ERROR");
+        return problem;
+    }
 }
