@@ -98,5 +98,18 @@ class EventControllerTest {
                 .andExpect(jsonPath("$.code").value("INTERNAL_ERROR"))
                 .andExpect(content().string(not(containsString("secret_table"))));
     }
+    @Test
+    void createWithoutBodyReturns400() throws Exception {
+        mockMvc.perform(post("/api/events")
+                        .contentType(MediaType.APPLICATION_JSON))
+                .andExpect(status().isBadRequest());
+    }
+    @Test
+    void createWithMalformedJsonReturns400() throws Exception {
+        mockMvc.perform(post("/api/events")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"name\" = \"x\"}"))
+                .andExpect(status().isBadRequest());
+    }
 
 }
